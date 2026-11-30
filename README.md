@@ -1,6 +1,3 @@
-<p align="center">
-  <img src="docs/capa.svg" alt="Guia Prático de Git e GitHub" width="800">
-</p>
 
 # Guia Prático de Git e GitHub
 
@@ -10,7 +7,7 @@ Material de estudo em português sobre Git e GitHub, para consulta rápida.
 
 | Formato | Link |
 | --- | --- |
-| Página web | [Abrir o guia](https://anapaulatadim.github.io/gui-gitgithub/) |
+| Página web | [Abrir o guia](https://anapaulatadim.github.io/guia-git-github/) |
 | PDF | [Guia_Pratico_Git_GitHub.pdf](Guia_Pratico_Git_GitHub.pdf) |
 
 ## Como usar no seu computador
