@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia Prático de Git e GitHub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a practical guide people keep open while they type
+   IDEA a developer's notebook: explanation on the left, the real terminal on the right
+   PICTURE the commit line with a branch splitting and merging, in the style of the author's sketches
+   COLOUR night navy panels, magenta to blue labels, cyan for branches; white or deep ink page
+   TYPE Space Grotesk headings, Inter text, JetBrains Mono terminal
+   LAYOUT dark hero with the diagram; then sections of text beside terminal, stacking on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1020);--ink:light-dark(#141a2e,#e7eaf5);--soft:light-dark(#4b5470,#a9b0c8);--line:light-dark(#e3e6ef,#232a44);--panel:light-dark(#f4f5fa,#131932);--mag:#c43d9c;--blue:#4a6cf0;--cyan:#4fc1d6;--warn:light-dark(#b4261a,#ff7a6b);--ok:light-dark(#1d7a46,#5fd38d);--night:#0b1024}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,3.6vw,38px);margin-bottom:14px}
+h3{font-size:21px;margin:28px 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--blue)}
+code{font-family:"JetBrains Mono",monospace;font-size:.88em;background:var(--panel);border:1px solid var(--line);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{background:radial-gradient(120% 140% at 85% 10%,#3a1846 0%,rgba(58,24,70,0) 55%),linear-gradient(135deg,#0f1838,#070b18 70%);color:#eef1ff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+.brand{display:flex;align-items:center;gap:12px;font:600 15px Inter;color:#c9cfeb}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:20px 32px;flex-wrap:wrap}
+.logos{display:flex;gap:18px;align-items:center}
+.lg{width:clamp(44px,6vw,64px);height:auto;display:block}
+.hero h1{font-size:clamp(38px,6vw,64px);max-width:14ch}
+.hero p{color:#c9cfeb;font-size:18px;max-width:60ch}
+.chip{display:inline-block;background:linear-gradient(90deg,var(--mag),var(--blue));color:#fff;font:700 15px "Space Grotesk";padding:6px 14px;border-radius:6px}
+.diagram{background:linear-gradient(135deg,#101a3e,#080c1c 60%,#1d1030);border-radius:14px;padding:18px 18px 10px;color:#dfe4ff;margin:18px 0 22px}
+.diagram svg{display:block;width:100%;height:auto}
+.diagram .lab{display:grid;gap:8px;font-size:14px;color:#c6cce6;margin-top:8px}
+.dscroll{overflow-x:auto}
+.dscroll svg{min-width:560px}
+nav.toc{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .scroll{display:flex;gap:4px;overflow-x:auto;padding:10px max(5vw,16px);scrollbar-width:thin}
+nav.toc a{flex:none;color:var(--soft);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:6px}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)}
+section{border-bottom:1px solid var(--line)}
+.lead{font-size:18px;color:var(--soft);max-width:62ch}
+.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start;margin:22px 0}
+.step>div>p:last-child{margin-bottom:0}
+@media(max-width:860px){.step{grid-template-columns:minmax(0,1fr);gap:14px}}
+.term{background:#0b1024;border:1px solid #232b4d;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px -18px #000;color:#d7dcf5}
+.term .bar{display:flex;align-items:center;gap:7px;padding:9px 12px;background:#161d3a;border-bottom:1px solid #232b4d}
+.term .dot{width:11px;height:11px;border-radius:50%}
+.term .tt{flex:1;text-align:center;font:13px "JetBrains Mono",monospace;color:#8f98bd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.term button{font:600 13px Inter;color:#cfd5f2;background:#232b4d;border:1px solid #333d66;border-radius:6px;padding:6px 10px;min-height:32px;cursor:pointer}
+.term button:hover{background:#2e3862}.term button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.term pre{margin:0;padding:14px 16px;font:14px/1.65 "JetBrains Mono",monospace;overflow-x:auto;white-space:pre}
+.term .pr{color:#5fd38d}.term .cm{color:#e9ecff;font-weight:600}.term .nt{color:#7f89b3;font-style:italic}.term .r{color:#ff7a6b}.term .g{color:#5fd38d}.term .y{color:#f2cc60}.term .o{color:#aeb6d8}
+.callout{border-left:4px solid var(--blue);background:var(--panel);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0;max-width:72ch}
+.callout.warn{border-color:var(--warn)}.callout.ok{border-color:var(--ok)}
+.callout b{display:block;margin-bottom:2px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin:18px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h3{margin-top:0}
+.lvl{display:inline-block;font:600 13px Inter;padding:2px 9px;border-radius:20px;margin-bottom:8px;color:#fff}
+ol.steps{padding-left:1.3em;max-width:70ch}ol.steps li{margin-bottom:8px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--panel);font-weight:600}
+td:first-child{white-space:nowrap}
+tr:last-child td{border-bottom:0}
+footer{color:var(--soft);font-size:14px}
+@media(max-width:600px){body{font-size:16px}.term pre{font-size:13px}table{font-size:14px}td:first-child{white-space:normal}}
+@page{size:A4;margin:12mm}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}:root{color-scheme:light}body{background:#fff;color:#141a2e;font-size:13.5px}nav.toc,.term button{display:none}.band{padding:18px 6mm}.hero{padding:28px 8mm}.step{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;break-inside:avoid}.term pre{font-size:11.5px;white-space:pre-wrap;overflow:visible}.dscroll{overflow:visible}.dscroll svg{min-width:0}.term,.diagram,.card,.callout,tr{break-inside:avoid}h2,h3{break-after:avoid}section{border:0}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap">
+<div class="brand">
+<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M5 26H29" stroke="#4a6cf0" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M10 26C10 14 16 10 24 10" stroke="#c43d9c" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="10" cy="26" r="4" fill="#4a6cf0"/><circle cx="24" cy="10" r="4" fill="#c43d9c"/><circle cx="26" cy="26" r="4" fill="#4fc1d6"/></svg>
+Guia prático · Git e GitHub
+</div>
+<div class="trow"><h1>Guia Prático de Git e GitHub</h1>
+<div class="logos"><svg class="lg" role="img" aria-label="Logo do Git" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 92 92"><path fill="#fff" transform="scale(1.179487) translate(10 10) translate(29 29) rotate(-45) translate(-29 -29)" d="M5 58C2.23858 58 0 55.76142 0 53L0 5C0 2.23858 2.23858 0 5 0L38 0L38 12.54404C35.93447 13.49205 34.5 15.5785 34.5 18C34.5 18.73514 34.63221 19.43941 34.87415 20.09031L19.59031 35.37415C18.93941 35.13221 18.23514 35 17.5 35C14.18629 35 11.5 37.68629 11.5 41C11.5 44.31371 14.18629 47 17.5 47C20.81371 47 23.5 44.31371 23.5 41C23.5 40.26486 23.36779 39.56059 23.12585 38.90969L38 24.03554L38 35.54405C35.93447 36.49206 34.5 38.57851 34.5 41.00001C34.5 44.31372 37.18629 47.00001 40.5 47.00001C43.81371 47.00001 46.5 44.31372 46.5 41.00001C46.5 38.57852 45.06553 36.49206 43 35.54405L43 23.45597C45.06553 22.50796 46.5 20.42151 46.5 18.00001C46.5 15.57852 45.06553 13.49206 43 12.54405L43 0.00001L53 0.00001C55.76142 0.00001 58 2.23859 58 5.00001L58 53.00001C58 55.76143 55.76142 58.00001 53 58.00001Z"/></svg><img class="lg" src="data:image/png;base64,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" alt="Logo do GitHub"></div></div>
+<div style="font:600 17px Inter,sans-serif;color:#eef1ff;margin-top:-8px">Ana Paula dos Santos Tadim · Ciência da Computação · UFOP</div>
+<p>Do primeiro commit ao pull request: os conceitos, os comandos e o que cada um faz, com exemplos de terminal para você seguir passo a passo.</p>
+<div class="diagram" style="margin:0">
+<div class="dscroll">
+<svg viewBox="0 0 900 230" role="img" aria-label="Linha do tempo de commits com uma branch que se separa e volta para a main">
+<text x="20" y="36" fill="#9aa3c9" font-size="15" font-family="Inter">main</text>
+<text x="380" y="62" fill="#e7a3d4" font-size="15" font-family="Inter">feature/pagamento</text>
+<path d="M20 150H880" stroke="#4a6cf0" stroke-width="5"/>
+<path d="M300 150C340 150 330 92 380 92H600C650 92 640 150 680 150" stroke="#c43d9c" stroke-width="5" fill="none"/>
+<g fill="#4a6cf0"><circle cx="80" cy="150" r="15"/><circle cx="190" cy="150" r="15"/><circle cx="300" cy="150" r="15"/><circle cx="480" cy="150" r="15"/><circle cx="680" cy="150" r="19"/><circle cx="820" cy="150" r="15"/></g>
+<g fill="#c43d9c"><circle cx="420" cy="92" r="12"/><circle cx="510" cy="92" r="12"/><circle cx="590" cy="92" r="12"/></g>
+<g fill="#aeb6d8" font-size="14" font-family="Inter" text-anchor="middle"><text x="80" y="190">início</text><text x="190" y="190">estrutura</text><text x="300" y="190">cria branch</text><text x="480" y="190">correção</text><text x="680" y="190">merge</text><text x="820" y="190">novo commit</text></g>
+</svg>
+</div>
+</div>
+</div>
+</header>
+
+<nav class="toc" aria-label="Seções"><div class="scroll">
+<a href="#conceitos">Conceitos</a><a href="#instalacao">Instalação</a><a href="#repositorio">Repositório</a><a href="#staging">Staging</a><a href="#commit">Commit</a><a href="#desfazer">Desfazer</a><a href="#ignorar">.gitignore</a><a href="#branches">Branches</a><a href="#merge">Merge</a><a href="#conflitos">Conflitos</a><a href="#github">GitHub</a><a href="#clone">Clone e pull</a><a href="#pr">Pull request</a><a href="#fork">Fork</a><a href="#resumo">Resumo</a>
+</div></nav>
+
+<main>
+<section class="band" id="conceitos"><div class="wrap">
+<h2>Git e GitHub: o que são e para que servem</h2>
+<div class="cards">
+<div class="card"><h3>Git</h3><p>É um <b>sistema de controle de versão</b>. Ele registra quem alterou o quê, quando e o que mudou em cada arquivo. Em vez de criar várias cópias da pasta (<i>projeto-final</i>, <i>projeto-final-agora-vai</i>…), você guarda pontos da história do projeto e pode voltar a qualquer um deles.</p><p>Quando duas pessoas mexem no mesmo projeto, o Git ajuda a juntar as alterações sem apagar o trabalho de ninguém. Ele funciona no seu computador, mesmo sem internet.</p></div>
+<div class="card"><h3>GitHub</h3><p>É um <b>site que guarda uma cópia remota</b> dos repositórios Git. Serve como backup, permite acessar o código de qualquer lugar e mostrar seus projetos para outras pessoas.</p><p>Também oferece ferramentas para equipes: <b>pull requests</b> (pedidos de revisão e fusão de código), <b>issues</b> (lista de tarefas e problemas) e controle de quem pode acessar cada repositório.</p></div>
+</div>
+
+<h3>Repositório</h3>
+<p>É a pasta do projeto acompanhada pelo Git. O histórico fica guardado numa pasta oculta chamada <code>.git</code>, dentro do projeto. É ela que transforma uma pasta comum em um repositório.</p>
+
+<h3>Commit</h3>
+<p>Um commit é uma <b>fotografia do projeto em um momento</b>, com uma mensagem que descreve a mudança. A cada nova funcionalidade, como "forma de pagamento", você faz um commit. É como salvar o jogo a cada fase: se algo der errado, você volta para o último ponto salvo.</p>
+<div class="diagram"><span class="chip">Commit</span>
+<div class="dscroll"><svg viewBox="0 0 900 150" role="img" aria-label="Sequência de cinco commits">
+<path d="M40 60H870" stroke="#4a6cf0" stroke-width="5"/>
+<g fill="#4a6cf0"><circle cx="70" cy="60" r="17"/><circle cx="250" cy="60" r="17"/><circle cx="440" cy="60" r="17"/><circle cx="630" cy="60" r="17"/><circle cx="820" cy="60" r="17"/></g>
+<g fill="#dfe4ff" font-size="15" font-family="Inter"><text x="40" y="108">Início do projeto</text><text x="200" y="108">Estrutura CSS</text><text x="380" y="108">Forma de pagamento</text><text x="570" y="108">Paleta de cores</text><text x="740" y="108">Integração WhatsApp</text></g>
+</svg></div></div>
+
+<h3>Os três estados de um arquivo</h3>
+<p>Antes de virar commit, uma alteração passa por três etapas:</p>
+<div class="diagram">
+<div class="dscroll"><svg viewBox="0 0 900 190" role="img" aria-label="Modified, staging e committed, com os comandos entre eles">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#aeb6d8"/></marker></defs>
+<g font-family="Space Grotesk" font-weight="700" font-size="22" fill="#fff" text-anchor="middle">
+<rect x="20" y="20" width="200" height="54" rx="9" fill="#c43d9c"/><text x="120" y="55">MODIFIED</text>
+<rect x="350" y="20" width="200" height="54" rx="9" fill="#c43d9c"/><text x="450" y="55">STAGING</text>
+<rect x="680" y="20" width="200" height="54" rx="9" fill="#c43d9c"/><text x="780" y="55">COMMITTED</text></g>
+<path d="M228 40H340" stroke="#aeb6d8" stroke-width="2.5" marker-end="url(#ar)"/><path d="M558 40H670" stroke="#aeb6d8" stroke-width="2.5" marker-end="url(#ar)"/>
+<path d="M340 62H228" stroke="#ff7a6b" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+<g font-family="JetBrains Mono" font-size="14" text-anchor="middle"><text x="284" y="30" fill="#5fd38d">git add</text><text x="614" y="30" fill="#5fd38d">git commit</text><text x="284" y="92" fill="#ff7a6b">git restore --staged</text></g>
+<g fill="#dfe4ff" font-size="15" font-family="Inter"><text x="20" y="135">Arquivos alterados,</text><text x="20" y="157">ainda fora do próximo commit</text><text x="350" y="135">Arquivos escolhidos para</text><text x="350" y="157">entrar no próximo commit</text><text x="680" y="135">Alterações gravadas</text><text x="680" y="157">no histórico</text></g>
+</svg></div></div>
+<div class="callout"><b>Por que existe o staging?</b>Ele deixa você escolher exatamente o que entra em cada commit. Se você alterou cinco arquivos, mas só três fazem parte da mesma tarefa, coloca esses três no staging e faz um commit só com eles. Assim cada commit conta uma mudança completa e fácil de entender, e nada vai para o histórico sem você conferir.</div>
+
+<h3>Branch</h3>
+<p>Uma branch é uma <b>linha do tempo paralela</b>, criada a partir de um ponto do histórico. Nela você desenvolve uma funcionalidade nova, faz testes ou corrige erros sem mexer no código estável da linha principal (<code>main</code>). Quando o trabalho está pronto e testado, as alterações são unidas de volta à <code>main</code> com um <b>merge</b>.</p>
+<div class="diagram"><span class="chip">Branch</span>
+<div class="dscroll"><svg viewBox="0 0 900 170" role="img" aria-label="Duas branches saindo da main e voltando a ela">
+<path d="M20 85H880" stroke="#4a6cf0" stroke-width="5"/>
+<path d="M300 85C330 85 320 38 360 38H560C600 38 590 85 620 85" stroke="#c43d9c" stroke-width="5" fill="none"/>
+<path d="M460 85C490 85 480 135 520 135H690C730 135 720 85 750 85" stroke="#4fc1d6" stroke-width="5" fill="none"/>
+<g fill="#4a6cf0"><circle cx="120" cy="85" r="15"/><circle cx="300" cy="85" r="15"/><circle cx="460" cy="85" r="15"/><circle cx="620" cy="85" r="17"/><circle cx="750" cy="85" r="17"/></g>
+<g fill="#c43d9c"><circle cx="390" cy="38" r="11"/><circle cx="460" cy="38" r="11"/><circle cx="530" cy="38" r="11"/></g>
+<g fill="#4fc1d6"><circle cx="560" cy="135" r="11"/><circle cx="650" cy="135" r="11"/></g>
+<g font-family="Inter" font-size="14"><text x="20" y="72" fill="#9aa3c9">main</text><text x="575" y="30" fill="#e7a3d4">branch da pessoa 1</text><text x="700" y="160" fill="#8fdcea">branch da pessoa 2</text></g>
+</svg></div></div>
+</div></section>
+
+<section class="band" id="instalacao"><div class="wrap">
+<h2>Instalação e configuração</h2>
+<p class="lead">Acesse <a href="https://git-scm.com/downloads">git-scm.com/downloads</a>, escolha o seu sistema operacional e instale. No Windows, o instalador traz o <b>Git Bash</b>, um terminal onde todos os comandos deste guia funcionam. No Linux, use o gerenciador de pacotes (por exemplo, <code>sudo apt install git</code>).</p>
+<div class="step"><div>
+<h3>Confirme a instalação e apresente-se ao Git</h3>
+<p>Primeiro, confira se o Git está instalado. Depois, informe seu nome e e-mail: eles aparecem em todos os commits que você fizer. Use o mesmo e-mail da sua conta do GitHub.</p>
+<p>A opção <code>--global</code> vale para todos os repositórios do seu computador, então você só faz isso uma vez.</p>
+<p>A última configuração define <code>main</code> como nome da branch principal nos repositórios novos. Sem ela, algumas instalações ainda usam <code>master</code>.</p>
+</div>
+<div class="term" data-title="~ (terminal)"><pre>
+$ git --version
+git version 2.43.0
+$ git config --global --list
+# ainda não há configurações:
+!r fatal: unable to read config file '/home/maria/.gitconfig': No such file or directory
+$ git config --global user.name "Maria Silva"
+$ git config --global user.email "maria@email.com"
+$ git config --global init.defaultBranch main
+$ git config --global --list
+user.name=Maria Silva
+user.email=maria@email.com
+init.defaultbranch=main
+</pre></div></div>
+<div class="callout"><b>Dica</b>Se uma saída do Git ocupar a tela inteira e o terminal parar esperando, aperte <code>q</code> para sair. Isso acontece com comandos de lista longa, como o <code>git log</code>.</div>
+</div></section>
+
+<section class="band" id="repositorio"><div class="wrap">
+<h2>Criando um repositório</h2>
+<div class="step"><div>
+<h3>Crie as pastas dos projetos</h3>
+<p><code>mkdir</code> cria pastas e <code>cd</code> entra nelas. Para voltar uma pasta, use <code>cd ..</code>. Para ir direto para uma pasta vizinha, use <code>cd ../nome-da-pasta</code>.</p>
+<p>Se quiser renomear uma pasta, use <code>mv nome-antigo nome-novo</code>.</p>
+</div>
+<div class="term" data-title="~"><pre>
+$ mkdir projeto-1
+$ mkdir projeto-2
+# opcional: renomear
+$ mv projeto-2 projeto-02
+$ cd projeto-1
+# voltar e entrar na pasta vizinha
+$ cd ../projeto-02
+$ cd ../projeto-1
+</pre></div></div>
+
+<div class="step"><div>
+<h3>Transforme a pasta em repositório</h3>
+<p>Dentro da pasta do projeto, rode <code>git init</code>. O Git cria a pasta oculta <code>.git</code>, onde guarda todo o histórico.</p>
+<p>Para vê-la, use <code>ls -a</code>, que mostra também os arquivos ocultos. Não é preciso mexer no que está lá dentro: basta saber que ela existe e que apagá-la apaga o histórico.</p>
+<p>Muitos terminais e editores mostram o nome da branch, como <code>(main)</code>, quando você está dentro de um repositório.</p>
+</div>
+<div class="term" data-title="~/projeto-1"><pre>
+$ git init
+Initialized empty Git repository in /home/maria/projeto-1/.git/
+$ ls -a
+.  ..  .git
+</pre></div></div>
+
+<div class="step"><div>
+<h3>Em um projeto que já existe</h3>
+<p>O <code>git init</code> também funciona numa pasta que já tem arquivos. Aqui, criamos dois arquivos em <code>projeto-02</code> e só depois iniciamos o repositório.</p>
+<p>O <code>git status</code> mostra que o Git encontrou os arquivos, mas ainda não os acompanha (<b>untracked</b>). Eles aparecem em vermelho.</p>
+<p><code>touch</code> cria um arquivo vazio no Linux, no macOS e no Git Bash. No PowerShell do Windows, use <code>New-Item index.html</code>.</p>
+</div>
+<div class="term" data-title="~/projeto-02"><pre>
+$ touch index.html
+$ touch estilo.css
+$ git init
+Initialized empty Git repository in /home/maria/projeto-02/.git/
+$ git status
+On branch main
+
+No commits yet
+
+Untracked files:
+  (use "git add &lt;file&gt;..." to include in what will be committed)
+!r 	estilo.css
+!r 	index.html
+
+nothing added to commit but untracked files present (use "git add" to track)
+</pre></div></div>
+</div></section>
+
+<section class="band" id="staging"><div class="wrap">
+<h2>Colocando arquivos no staging</h2>
+<div class="step"><div>
+<h3>Veja o estado e adicione arquivos</h3>
+<p>Um arquivo recém-criado começa como <b>untracked</b>: o Git sabe que ele existe, mas não acompanha suas mudanças. Um arquivo já acompanhado que você alterou fica como <b>modified</b>. Os dois aparecem em vermelho no <code>git status</code>.</p>
+<p><code>git add nome-do-arquivo</code> coloca o arquivo no staging. No <code>git status</code>, ele passa para <i>Changes to be committed</i> e fica verde.</p>
+</div>
+<div class="term" data-title="~/projeto-1"><pre>
+$ touch index.html
+$ git status
+On branch main
+
+No commits yet
+
+Untracked files:
+  (use "git add &lt;file&gt;..." to include in what will be committed)
+!r 	index.html
+
+$ git add index.html
+$ git status
+On branch main
+
+No commits yet
+
+Changes to be committed:
+  (use "git rm --cached &lt;file&gt;..." to unstage)
+!g 	new file:   index.html
+</pre></div></div>
+
+<div class="step"><div>
+<h3>Tire um arquivo do staging ou adicione tudo</h3>
+<p>Adicionou algo por engano? <code>git restore --staged nome-do-arquivo</code> tira o arquivo do staging sem perder o que você escreveu nele.</p>
+<p>Antes do primeiro commit, o próprio Git sugere <code>git rm --cached</code>, que tem o mesmo efeito nesse caso.</p>
+<p>Para adicionar de uma vez todos os arquivos alterados da pasta, use <code>git add .</code> (o ponto significa "esta pasta"). Rode um <code>git status</code> antes, para não levar junto algo que não devia.</p>
+</div>
+<div class="term" data-title="~/projeto-1"><pre>
+$ git restore --staged index.html
+$ git status
+Untracked files:
+!r 	index.html
+
+# adiciona tudo o que mudou na pasta
+$ git add .
+</pre></div></div>
+</div></section>
+
+<section class="band" id="commit"><div class="wrap">
+<h2>Fazendo um commit</h2>
+<div class="step"><div>
+<h3>Grave as alterações no histórico</h3>
+<p><code>git commit -m "mensagem"</code> grava no histórico tudo o que está no staging. O <code>-m</code> indica que a mensagem vem logo depois, entre aspas.</p>
+<p>Escreva mensagens curtas que digam o que a mudança faz, como "Adiciona formulário de contato". Elas são a forma de você e sua equipe entenderem o histórico depois.</p>
+<p>Depois do commit, o <code>git status</code> mostra que não há nada pendente.</p>
+</div>
+<div class="term" data-title="~/projeto-1"><pre>
+$ git commit -m "Cria página inicial"
+[main (root-commit) a1b2c3d] Cria página inicial
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+ create mode 100644 index.html
+$ git status
+On branch main
+nothing to commit, working tree clean
+</pre></div></div>
+
+<div class="step"><div>
+<h3>Veja o histórico</h3>
+<p><code>git log</code> mostra cada commit com seu identificador (o hash), autor, data e mensagem. <code>git log --oneline</code> mostra um commit por linha, com o hash abreviado, que é o que você vai usar nos próximos comandos.</p>
+<div class="callout"><b>Atalho</b>Para adicionar e fazer o commit num comando só, junte os dois com <code>&amp;&amp;</code>: o segundo só roda se o primeiro der certo.</div>
+</div>
+<div class="term" data-title="~/projeto-1"><pre>
+$ git log --oneline
+e4f5a6b (HEAD -&gt; main) Adiciona estilo
+a1b2c3d Cria página inicial
+$ git add . &amp;&amp; git commit -m "Adiciona rodapé"
+[main 9f8e7d6] Adiciona rodapé
+ 1 file changed, 12 insertions(+)
+</pre></div></div>
+</div></section>
+
+<section class="band" id="desfazer"><div class="wrap">
+<h2>Voltando no tempo: checkout, revert e reset</h2>
+<p class="lead">Há três formas de lidar com commits anteriores. Elas vão da mais segura (só olhar) à mais arriscada (apagar). Todas começam do mesmo jeito: rode <code>git log --oneline</code> e copie o hash do commit que interessa.</p>
+<div class="cards">
+<div class="card"><span class="lvl" style="background:#1d7a46">Seguro</span><h3>Checkout</h3><p>Só <b>visita</b> um commit antigo para ver como o projeto estava. Nada é apagado ou alterado.</p></div>
+<div class="card"><span class="lvl" style="background:#b7791f">Seguro para equipes</span><h3>Revert</h3><p>Cria um <b>novo commit que desfaz</b> as mudanças de um commit antigo. O histórico continua inteiro.</p></div>
+<div class="card"><span class="lvl" style="background:#b4261a">Cuidado</span><h3>Reset</h3><p><b>Volta a branch</b> para um commit antigo e tira do histórico os commits que vinham depois dele.</p></div>
+</div>
+
+<div class="step"><div>
+<h3>Checkout: ver o projeto como era</h3>
+<p><code>git checkout hash</code> mostra os arquivos exatamente como estavam naquele commit. O <code>git log</code> passa a exibir só o histórico até ali.</p>
+<p>O Git avisa que você está em <b>detached HEAD</b>: é um modo só de consulta. Para voltar ao ponto mais recente, use <code>git switch main</code> (ou <code>git checkout main</code>).</p>
+</div>
+<div class="term" data-title="~/projeto-1"><pre>
+$ git log --oneline
+e4f5a6b (HEAD -&gt; main) Adiciona estilo
+a1b2c3d Cria página inicial
+$ git checkout a1b2c3d
+Note: switching to 'a1b2c3d'.
+!y You are in 'detached HEAD' state. ...
+HEAD is now at a1b2c3d Cria página inicial
+$ git switch main
+Switched to branch 'main'
+</pre></div></div>
+
+<div class="step"><div>
+<h3>Revert: desfazer um commit sem apagar a história</h3>
+<p><code>git revert hash</code> calcula o contrário das mudanças daquele commit e grava isso como um commit novo. Isso evita desfazer à mão, arquivo por arquivo, quando a mudança mexeu em muitos lugares.</p>
+<p>O Git abre um editor com a mensagem "Revert …". Para aceitar no Vim, digite <code>:wq</code> e Enter. Ou use <code>--no-edit</code> para pular o editor.</p>
+<p>No <code>git log</code>, o commit original continua lá, e o revert aparece acima dele. Por isso é a forma indicada para commits que já foram enviados ao GitHub.</p>
+</div>
+<div class="term" data-title="~/projeto-1"><pre>
+$ git revert e4f5a6b --no-edit
+[main 7c8d9e0] Revert "Adiciona estilo"
+ 1 file changed, 8 deletions(-)
+$ git log --oneline
+7c8d9e0 (HEAD -&gt; main) Revert "Adiciona estilo"
+e4f5a6b Adiciona estilo
+a1b2c3d Cria página inicial
+</pre></div></div>
+
+<div class="step"><div>
+<h3>Reset: voltar a branch para um ponto anterior</h3>
+<p><code>git reset hash</code> remove do histórico tudo o que veio depois daquele commit, mas <b>mantém as alterações nos arquivos</b>. Elas voltam a aparecer como modificadas, em vermelho, e você decide o que fazer.</p>
+<p><code>git reset --hard hash</code> remove os commits <b>e também as alterações</b>: os arquivos voltam a ser exatamente como no commit escolhido. O que não estava em nenhum commit se perde de vez.</p>
+<div class="callout warn"><b>Cuidado</b>Não use reset em commits que já foram enviados ao GitHub e que outras pessoas possam ter baixado: isso reescreve a história que elas têm. Nesses casos, use revert.</div>
+<div class="callout"><b>Socorro</b>Se fez um reset por engano, <code>git reflog</code> lista os pontos por onde a branch passou. Com o hash de lá, <code>git reset --hard hash</code> recupera os commits.</div>
+</div>
+<div class="term" data-title="~/projeto-1"><pre>
+$ git reset a1b2c3d
+Unstaged changes after reset:
+!r M	index.html
+# ou, apagando também as alterações:
+$ git reset --hard a1b2c3d
+HEAD is now at a1b2c3d Cria página inicial
+$ git reflog
+a1b2c3d (HEAD -&gt; main) HEAD@{0}: reset: moving to a1b2c3d
+e4f5a6b HEAD@{1}: commit: Adiciona estilo
+</pre></div></div>
+</div></section>
+
+<section class="band" id="ignorar"><div class="wrap">
+<h2>Ignorando arquivos com .gitignore</h2>
+<div class="step"><div>
+<p>Alguns arquivos nunca devem ir para o repositório. O caso mais comum é o <code>.env</code>, que guarda variáveis de ambiente como login e senha do banco de dados. Se ele for para o GitHub, esses dados ficam expostos.</p>
+<ol class="steps">
+<li>Crie um arquivo chamado <code>.gitignore</code> na raiz do projeto.</li>
+<li>Escreva nele o nome de cada arquivo ou pasta a ignorar, um por linha (por exemplo, <code>.env</code> ou <code>node_modules/</code>).</li>
+<li>Confira com <code>git status</code>: o <code>.env</code> some da lista.</li>
+<li>Faça o commit do <code>.gitignore</code>. Ele deve ir para o repositório, para valer para toda a equipe.</li>
+</ol>
+<div class="callout warn"><b>Arquivo já enviado</b>O <code>.gitignore</code> não age sobre arquivos que o Git já acompanha. Se o <code>.env</code> já entrou em um commit, rode <code>git rm --cached .env</code> e faça um novo commit. Se ele já foi para o GitHub, troque as senhas que estavam nele.</div>
+</div>
+<div class="term" data-title="~/projeto-1"><pre>
+$ touch .env
+$ echo ".env" &gt;&gt; .gitignore
+$ git status
+Untracked files:
+!r 	.gitignore
+# o .env não aparece mais
+$ git add .gitignore
+$ git commit -m "Adiciona .gitignore"
+</pre></div></div>
+</div></section>
+
+<section class="band" id="branches"><div class="wrap">
+<h2>Trabalhando com branches</h2>
+<p class="lead">Todo repositório começa com uma branch principal, a <code>main</code>. Funcionalidades novas não são desenvolvidas direto nela: cada uma ganha sua própria branch, criada a partir de um commit da <code>main</code>. Várias pessoas podem criar branches a partir do mesmo ponto e, mais tarde, juntar tudo na <code>main</code>.</p>
+<div class="step"><div>
+<h3>Listar, criar e trocar de branch</h3>
+<p><code>git branch</code> lista as branches. A atual aparece com um <code>*</code>, em verde.</p>
+<p><code>git branch nome</code> cria uma branch, e <code>git switch nome</code> muda para ela. O comando antigo <code>git checkout nome</code> faz o mesmo. Para criar e já mudar, use <code>git switch -c nome</code>.</p>
+<p>Os commits feitos numa branch não aparecem na <code>main</code> até você fazer o merge.</p>
+</div>
+<div class="term" data-title="~/projeto-1"><pre>
+$ git branch
+!g * main
+$ git branch formulario
+$ git switch formulario
+Switched to branch 'formulario'
+$ git branch
+!g * formulario
+  main
+# criar e mudar de uma vez:
+$ git switch -c rodape
+Switched to a new branch 'rodape'
+</pre></div></div>
+
+<div class="step"><div>
+<h3>Apagar uma branch</h3>
+<p><code>git branch -d nome</code> só apaga a branch se ela já foi unida a outra. Se ainda houver trabalho que não entrou em nenhum merge, o Git recusa e avisa.</p>
+<p><code>git branch -D nome</code> (maiúsculo) força a exclusão, mesmo com trabalho que não foi unido. Esses commits deixam de estar em qualquer branch.</p>
+<p>Você não pode apagar a branch em que está: troque para outra antes.</p>
+</div>
+<div class="term" data-title="~/projeto-1"><pre>
+$ git switch main
+$ git branch -d formulario
+!r error: the branch 'formulario' is not fully merged.
+$ git branch -D formulario
+Deleted branch formulario (was 3f4e5d6).
+</pre></div></div>
+</div></section>
+
+<section class="band" id="merge"><div class="wrap">
+<h2>Unindo branches com merge</h2>
+<div class="step"><div>
+<p>Imagine duas pessoas, cada uma na sua branch. Elas fazem commits, mas a <code>main</code> ainda não tem nada disso. O merge traz esse trabalho para a <code>main</code>.</p>
+<ol class="steps">
+<li>Vá para a branch que vai <b>receber</b> as mudanças: <code>git switch main</code>.</li>
+<li>Confira com <code>git status</code> que está na <code>main</code> e sem alterações pendentes.</li>
+<li>Rode <code>git merge nome-da-branch</code>.</li>
+</ol>
+<p><b>Fast-forward:</b> se a <code>main</code> não ganhou commits novos desde que a branch foi criada, o Git só avança a <code>main</code> até o último commit da branch.</p>
+<p><b>Commit de merge:</b> se as duas linhas avançaram, o Git combina as mudanças e cria um commit de merge (a estratégia aparece como <code>ort</code> ou, em versões antigas, <code>recursive</code>).</p>
+<div class="callout"><b>Em equipe</b>Combinem a ordem dos merges. Se uma funcionalidade depende de outra, a outra entra primeiro.</div>
+</div>
+<div class="term" data-title="~/projeto-1"><pre>
+$ git switch main
+$ git merge rodape
+Updating a1b2c3d..3f4e5d6
+Fast-forward
+ rodape.html | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+$ git merge formulario
+Merge made by the 'ort' strategy.
+ formulario.html | 24 ++++++++++++++++++++++++
+$ git log --oneline --graph
+</pre></div></div>
+</div></section>
+
+<section class="band" id="conflitos"><div class="wrap">
+<h2>Resolvendo conflitos</h2>
+<div class="step"><div>
+<p>Um conflito acontece quando duas branches mudaram <b>a mesma parte do mesmo arquivo</b>. Por exemplo: na branch <code>tema-escuro</code>, alguém muda o fundo da página para preto; ao mesmo tempo, outra pessoa muda o mesmo fundo para branco na <code>main</code>. No merge, o Git não sabe qual cor vale e para.</p>
+<p>O arquivo fica marcado assim: entre <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> e <code>=======</code> está a versão da branch atual; entre <code>=======</code> e <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>, a versão da branch que está chegando.</p>
+<ol class="steps">
+<li>Abra o arquivo, escolha o que fica (uma versão, a outra ou uma mistura) e apague as marcações.</li>
+<li>Rode <code>git add</code> no arquivo corrigido.</li>
+<li>Rode <code>git commit</code>. A mensagem "Merge branch …" já vem pronta; é só confirmar.</li>
+</ol>
+<p>Para ver o histórico com as linhas das branches, use <code>git log --oneline --graph</code>.</p>
+</div>
+<div class="term" data-title="~/projeto-1"><pre>
+$ git merge tema-escuro
+Auto-merging estilo.css
+!r CONFLICT (content): Merge conflict in estilo.css
+!r Automatic merge failed; fix conflicts and then commit the result.
+$ cat estilo.css
+body {
+!y &lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+  background: white;
+!y =======
+  background: black;
+!y &gt;&gt;&gt;&gt;&gt;&gt;&gt; tema-escuro
+}
+# depois de corrigir o arquivo:
+$ git add estilo.css
+$ git commit --no-edit
+</pre></div></div>
+<div class="callout ok"><b>Muitos conflitos?</b>Editores como o VS Code mostram cada conflito com botões para aceitar a versão atual (<i>current</i>), a que está chegando (<i>incoming</i>) ou as duas. Também há o <b>Merge Editor</b>, que põe as duas versões lado a lado. Com muitos arquivos em conflito, isso é bem mais rápido que editar à mão.</div>
+</div></section>
+
+<section class="band" id="github"><div class="wrap">
+<h2>Levando o projeto para o GitHub</h2>
+<p class="lead">Até aqui, tudo aconteceu no seu computador. O GitHub guarda uma cópia do repositório na internet, onde a equipe baixa as atualizações umas das outras e outras pessoas podem ver o trabalho.</p>
+<div class="step"><div>
+<h3>Conecte seu computador ao GitHub com SSH</h3>
+<p>Crie uma conta em <a href="https://github.com">github.com</a>. Para enviar código sem digitar senha toda vez, use uma <b>chave SSH</b>: um par de chaves em que a privada fica no seu computador e a pública vai para o GitHub.</p>
+<ol class="steps">
+<li>Gere a chave com <code>ssh-keygen</code> e aperte Enter para aceitar o local padrão.</li>
+<li>Mostre a chave pública com <code>cat</code> e copie a linha inteira.</li>
+<li>No GitHub, vá em <b>Settings → SSH and GPG keys → New SSH key</b>, cole a chave e salve.</li>
+<li>Teste a conexão com <code>ssh -T git@github.com</code>.</li>
+</ol>
+</div>
+<div class="term" data-title="~"><pre>
+$ ssh-keygen -t ed25519 -C "maria@email.com"
+Generating public/private ed25519 key pair.
+Your public key has been saved in /home/maria/.ssh/id_ed25519.pub
+$ cat ~/.ssh/id_ed25519.pub
+ssh-ed25519 AAAAC3Nza...exemplo maria@email.com
+$ ssh -T git@github.com
+!g Hi maria! You've successfully authenticated, but GitHub does not provide shell access.
+</pre></div></div>
+
+<div class="step"><div>
+<h3>Crie o repositório no GitHub e envie o seu</h3>
+<ol class="steps">
+<li>No GitHub, clique em <b>New repository</b>, dê um nome e deixe-o <b>vazio</b> (sem README ou .gitignore), já que o projeto vem do seu computador.</li>
+<li>Copie o endereço SSH do repositório.</li>
+<li>No terminal, cadastre esse endereço com o apelido <code>origin</code>. Assim você não precisa colar o link a cada envio.</li>
+<li>Confira com <code>git remote -v</code>: aparece o <code>origin</code> para buscar (fetch) e para enviar (push).</li>
+<li>Envie com <code>git push -u origin main</code>. O <code>-u</code> liga a sua <code>main</code> à do GitHub; dali em diante, basta <code>git push</code>.</li>
+</ol>
+<p>Ao recarregar a página do repositório, todos os arquivos e commits estarão lá.</p>
+</div>
+<div class="term" data-title="~/projeto-1"><pre>
+$ git remote add origin git@github.com:maria/projeto-1.git
+$ git remote -v
+origin	git@github.com:maria/projeto-1.git (fetch)
+origin	git@github.com:maria/projeto-1.git (push)
+$ git push -u origin main
+To github.com:maria/projeto-1.git
+ * [new branch]      main -&gt; main
+branch 'main' set up to track 'origin/main'.
+# nas próximas vezes:
+$ git push
+</pre></div></div>
+</div></section>
+
+<section class="band" id="clone"><div class="wrap">
+<h2>Clone e pull: trazendo o código para a sua máquina</h2>
+<div class="step"><div>
+<h3>Clone</h3>
+<p><code>git clone endereço</code> baixa um repositório inteiro do GitHub, com todo o histórico, numa pasta nova. Rode o comando fora de outros repositórios (use <code>cd ..</code> para sair).</p>
+<p>Para salvar com outro nome de pasta, acrescente o nome no final.</p>
+<p>Para apagar uma pasta clonada, use <code>rm -rf nome-da-pasta</code>. Esse comando apaga sem confirmar e sem lixeira, então confira o nome antes.</p>
+</div>
+<div class="term" data-title="~"><pre>
+$ git clone git@github.com:maria/projeto-1.git
+Cloning into 'projeto-1'...
+$ git clone git@github.com:maria/projeto-1.git meu-projeto
+Cloning into 'meu-projeto'...
+$ rm -rf meu-projeto
+</pre></div></div>
+
+<div class="step"><div>
+<h3>Pull</h3>
+<p><code>git pull origin main</code> traz para a sua máquina o que outras pessoas enviaram ao GitHub e junta com o seu trabalho. Faça isso <b>antes de começar a trabalhar</b>, para partir da versão mais recente.</p>
+<p>Por baixo, o pull faz dois passos: <code>git fetch</code> (baixa as novidades) e <code>git merge</code> (junta na sua branch). Se as mudanças baterem com as suas, pode surgir um conflito, resolvido do mesmo jeito da seção anterior.</p>
+</div>
+<div class="term" data-title="~/projeto-1"><pre>
+$ git pull origin main
+remote: Enumerating objects: 5, done.
+Updating 3f4e5d6..8a9b0c1
+Fast-forward
+ contato.html | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+</pre></div></div>
+</div></section>
+
+<section class="band" id="pr"><div class="wrap">
+<h2>Pull request: pedindo para unir sua branch</h2>
+<p class="lead">Em equipe, ninguém faz merge direto na <code>main</code>. Você envia sua branch ao GitHub e abre um <b>pull request</b> (PR): um pedido para unir aquela branch à <code>main</code>, onde a equipe revisa e comenta o código antes de aceitar.</p>
+<div class="step"><div>
+<h3>No terminal: envie a branch</h3>
+<p>Crie a branch, faça seus commits e envie a branch ao GitHub com <code>git push -u origin nome-da-branch</code>.</p>
+</div>
+<div class="term" data-title="~/projeto-1"><pre>
+$ git switch -c contato
+# ...edite os arquivos...
+$ git add . &amp;&amp; git commit -m "Adiciona página de contato"
+$ git push -u origin contato
+remote: Create a pull request for 'contato' on GitHub by visiting:
+remote:   https://github.com/maria/projeto-1/pull/new/contato
+</pre></div></div>
+<h3>No GitHub: abra e conclua o pull request</h3>
+<ol class="steps">
+<li>Abra o repositório. Aparece uma faixa com o botão <b>Compare &amp; pull request</b>. Se não aparecer, vá na aba <b>Pull requests → New pull request</b>.</li>
+<li>Confira as branches: <b>base</b> é a que recebe (<code>main</code>) e <b>compare</b> é a sua (<code>contato</code>).</li>
+<li>Escreva um título e uma descrição: o que foi feito, por quê e como testar.</li>
+<li>Em <b>Reviewers</b>, à direita, escolha quem vai revisar. Clique em <b>Create pull request</b>.</li>
+<li>Os revisores comentam nas linhas do código na aba <b>Files changed</b> e aprovam ou pedem mudanças. Para atender um pedido, faça novos commits na mesma branch e dê <code>git push</code>: o PR atualiza sozinho.</li>
+<li>Com a aprovação, clique em <b>Merge pull request</b> e depois em <b>Confirm merge</b>. O GitHub oferece <b>Delete branch</b> para limpar a branch que já foi unida.</li>
+<li>No seu computador, volte para a <code>main</code> e atualize: <code>git switch main</code> e depois <code>git pull</code>.</li>
+</ol>
+</div></section>
+
+<section class="band" id="fork"><div class="wrap">
+<h2>Fork: contribuindo com o projeto de outra pessoa</h2>
+<p class="lead">Você não tem permissão para enviar código ao repositório de outra pessoa. O <b>fork</b> resolve isso: ele cria, na sua conta do GitHub, uma cópia completa do repositório original. Nessa cópia você pode fazer o que quiser.</p>
+<div class="diagram">
+<div class="dscroll"><svg viewBox="0 0 900 250" role="img" aria-label="Fluxo do fork: original, seu fork e seu computador">
+<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#dfe4ff"/></marker></defs>
+<g font-family="Space Grotesk" font-weight="700" font-size="19" fill="#fff" text-anchor="middle">
+<rect x="30" y="30" width="230" height="64" rx="10" fill="#4a6cf0"/><text x="145" y="60">Repositório original</text><text x="145" y="83" font-size="14" font-weight="500" font-family="JetBrains Mono">dono/projeto</text>
+<rect x="640" y="30" width="230" height="64" rx="10" fill="#c43d9c"/><text x="755" y="60">Seu fork</text><text x="755" y="83" font-size="14" font-weight="500" font-family="JetBrains Mono">maria/projeto</text>
+<rect x="640" y="170" width="230" height="64" rx="10" fill="#2a9bb3"/><text x="755" y="208">Seu computador</text></g>
+<path d="M268 52H630" stroke="#dfe4ff" stroke-width="2.5" marker-end="url(#ar2)"/>
+<path d="M630 80H268" stroke="#5fd38d" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#ar2)"/>
+<path d="M740 100V162" stroke="#dfe4ff" stroke-width="2.5" marker-end="url(#ar2)"/>
+<path d="M775 162V100" stroke="#dfe4ff" stroke-width="2.5" marker-end="url(#ar2)"/>
+<g font-size="15" font-family="Inter"><text x="400" y="42" fill="#dfe4ff">1. Fork</text><text x="370" y="112" fill="#5fd38d">4. Pull request</text><text x="560" y="140" fill="#dfe4ff">2. clone</text><text x="790" y="140" fill="#dfe4ff">3. push</text></g>
+</svg></div></div>
+<ol class="steps">
+<li>No repositório original, clique em <b>Fork</b> (canto superior direito) e depois em <b>Create fork</b>. A cópia aparece no seu perfil.</li>
+<li>Clone o <b>seu fork</b> (não o original) para o computador.</li>
+<li>Crie uma branch, faça os commits e envie com <code>git push</code>. O envio vai para o seu fork, não para o repositório do dono.</li>
+<li>No GitHub, abra um pull request do seu fork para o original. O dono revisa e decide se faz o merge. Só então seu código entra no projeto dele.</li>
+</ol>
+<div class="step"><div>
+<h3>Mantendo o fork atualizado</h3>
+<p>O projeto original continua recebendo commits. Para trazê-los ao seu fork, cadastre o original com o apelido <code>upstream</code>, busque as novidades e faça o merge na sua <code>main</code>.</p>
+<p>No GitHub, o botão <b>Sync fork</b> na página do seu fork faz o mesmo pelo navegador.</p>
+</div>
+<div class="term" data-title="~/projeto"><pre>
+$ git clone git@github.com:maria/projeto.git
+$ cd projeto
+$ git remote add upstream https://github.com/dono/projeto.git
+$ git fetch upstream
+$ git switch main
+$ git merge upstream/main
+$ git push
+</pre></div></div>
+</div></section>
+
+<section class="band" id="resumo"><div class="wrap">
+<h2>Resumo dos comandos</h2>
+<div class="tbl"><table>
+<thead><tr><th>Comando</th><th>O que faz</th></tr></thead>
+<tbody>
+<tr><td><code>git config --global user.name "Nome"</code></td><td>Define o nome que aparece nos commits</td></tr>
+<tr><td><code>git init</code></td><td>Transforma a pasta atual em repositório</td></tr>
+<tr><td><code>git status</code></td><td>Mostra o estado dos arquivos</td></tr>
+<tr><td><code>git add arquivo</code> / <code>git add .</code></td><td>Coloca um arquivo ou todos no staging</td></tr>
+<tr><td><code>git restore --staged arquivo</code></td><td>Tira o arquivo do staging</td></tr>
+<tr><td><code>git commit -m "mensagem"</code></td><td>Grava o staging no histórico</td></tr>
+<tr><td><code>git log --oneline --graph</code></td><td>Mostra o histórico resumido, com as branches</td></tr>
+<tr><td><code>git checkout hash</code></td><td>Visita um commit antigo, só para consulta</td></tr>
+<tr><td><code>git revert hash</code></td><td>Cria um commit que desfaz outro</td></tr>
+<tr><td><code>git reset hash</code> / <code>--hard</code></td><td>Volta a branch a um commit; com <code>--hard</code>, descarta também as alterações</td></tr>
+<tr><td><code>git branch</code> / <code>git switch -c nome</code></td><td>Lista branches / cria uma e muda para ela</td></tr>
+<tr><td><code>git branch -d nome</code></td><td>Apaga uma branch que já foi unida</td></tr>
+<tr><td><code>git merge nome</code></td><td>Une a branch indicada à branch atual</td></tr>
+<tr><td><code>git remote add origin endereço</code></td><td>Liga o repositório local ao GitHub</td></tr>
+<tr><td><code>git push</code> / <code>git pull</code></td><td>Envia commits ao GitHub / traz as novidades de lá</td></tr>
+<tr><td><code>git clone endereço</code></td><td>Baixa um repositório do GitHub</td></tr>
+</tbody></table></div>
+<p style="margin-top:18px;font-size:14px;color:var(--soft)">Nomes, e-mails, hashes e endereços dos exemplos (como <i>maria</i> e <i>a1b2c3d</i>) são fictícios. No seu terminal, os valores serão outros.</p>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">Guia Prático de Git e GitHub · por Ana Paula Tadim</div></footer>
+
+<script>
+{
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+for(const box of document.querySelectorAll('.term')){
+  const pre=box.querySelector('pre');
+  const lines=pre.textContent.replace(/^\n/,'').replace(/\n$/,'').split('\n');
+  const cmds=[];
+  pre.innerHTML=lines.map(l=>{
+    if(l.startsWith('$ ')){cmds.push(l.slice(2));return '<span class="pr">$</span> <span class="cm">'+esc(l.slice(2))+'</span>';}
+    if(l.startsWith('# '))return '<span class="nt">'+esc(l)+'</span>';
+    if(l.startsWith('!r '))return '<span class="r">'+esc(l.slice(3))+'</span>';
+    if(l.startsWith('!g '))return '<span class="g">'+esc(l.slice(3))+'</span>';
+    if(l.startsWith('!y '))return '<span class="y">'+esc(l.slice(3))+'</span>';
+    return '<span class="o">'+esc(l)+'</span>';
+  }).join('\n');
+  const bar=document.createElement('div');bar.className='bar';
+  bar.innerHTML='<span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="tt"></span><button type="button">Copiar</button>';
+  bar.querySelector('.tt').textContent=box.dataset.title||'terminal';
+  const btn=bar.querySelector('button');
+  btn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(cmds.join('\n'));btn.textContent='Copiado';}catch(e){btn.textContent='Selecione e copie';}setTimeout(()=>{btn.textContent='Copiar';},1600);});
+  box.prepend(bar);
+}
+}
+</script>
+</body>
+</html>
